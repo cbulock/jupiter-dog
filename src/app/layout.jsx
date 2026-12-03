@@ -16,13 +16,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${bodyFont.variable} ${headingFont.variable} ${twinkleStar.variable}`}>
       <body>
-        <a href="#main" className={styles.skipLink}>Skip to photos and content</a>
+        <a href="#main" className={styles.skipLink}>Skip to content</a>
         <Header />
         <main id="main" className={styles.main}>{children}</main>
         <footer className={styles.footer}>
           <Link href="/">Life of Jupiter<span aria-hidden="true"> ✳</span></Link>
-          <span>A little corner of the internet. A whole lot of dog.</span>
-          <span className={styles.footerNote}>Made with love (&amp; dog hair).</span>
         </footer>
       </body>
     </html>
