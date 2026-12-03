@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { createHash } = require('node:crypto');
 const { albumItems, download } = require('../netlify/lib/google-album');
+const { photoExif } = require('../netlify/lib/photos');
 
 async function main() {
   const items = await albumItems(process.env.GOOGLE_PHOTOS_ALBUM_URL);
@@ -25,8 +26,7 @@ async function main() {
     if (hashes.has(hash)) duplicates++;
     else imports++;
     hashes.add(hash);
-    let exif;
-    try { exif = require('exif-parser').create(bytes).parse().tags; } catch { /* Optional. */ }
+    const exif = photoExif(bytes, await require('sharp')(bytes).metadata());
     console.log({ dimensionsVerified: [item.width, item.height], albumDate: item.takenAt,
       exifOriginal: exif?.DateTimeOriginal ? new Date(exif.DateTimeOriginal * 1000).toISOString() : null });
   }

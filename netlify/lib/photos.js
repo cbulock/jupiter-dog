@@ -58,13 +58,7 @@ async function catalog(s, admin = false) {
   }
   return rows.sort((a, b) => b.createdDate.localeCompare(a.createdDate) || a.fileName.localeCompare(b.fileName));
 }
-async function processPhoto(s, { fileName, displayName, bytes, source = {}, importedAt = new Date().toISOString(), preserveDate }) {
-  if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > MAX_BYTES) throw new Error('Photo must be between 1 byte and 50 MiB');
-  const sharp = require('sharp');
-  const input = sharp(bytes, { limitInputPixels: 100000000, animated: false });
-  const info = await input.metadata();
-  const heic = info.format === 'heif' && info.compression === 'hevc';
-  if (!FORMATS.has(info.format) && !heic) throw new Error('Use JPEG, PNG, GIF, WebP, or HEIC/HEIF photos');
+function photoExif(bytes, info) {
   let exif = {};
   try { exif = require('exif-parser').create(bytes).parse().tags || {}; } catch { /* EXIF is optional. */ }
   // Sharp exposes EXIF from HEIC/PNG/WebP as an EXIF segment, too.
@@ -79,6 +73,16 @@ async function processPhoto(s, { fileName, displayName, bytes, source = {}, impo
       exif = { ...exif, ...tags };
     } catch { /* Fall through to file timestamps. */ }
   }
+  return exif;
+}
+async function processPhoto(s, { fileName, displayName, bytes, source = {}, importedAt = new Date().toISOString(), preserveDate }) {
+  if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > MAX_BYTES) throw new Error('Photo must be between 1 byte and 50 MiB');
+  const sharp = require('sharp');
+  const input = sharp(bytes, { limitInputPixels: 100000000, animated: false });
+  const info = await input.metadata();
+  const heic = info.format === 'heif' && info.compression === 'hevc';
+  if (!FORMATS.has(info.format) && !heic) throw new Error('Use JPEG, PNG, GIF, WebP, or HEIC/HEIF photos');
+  const exif = photoExif(bytes, info);
   const dates = preserveDate && iso(preserveDate)
     ? { automaticDate: iso(preserveDate), dateSource: 'legacy' }
     : automaticDate(exif, source, importedAt);
@@ -111,4 +115,4 @@ async function processPhoto(s, { fileName, displayName, bytes, source = {}, impo
   await put(s.metadata, `${fileName}.json`, record);
   return record;
 }
-module.exports = { MAX_BYTES, CHUNK_BYTES, iso, automaticDate, calendarDate, publicPhoto, catalog, processPhoto };
+module.exports = { MAX_BYTES, CHUNK_BYTES, iso, automaticDate, calendarDate, publicPhoto, catalog, photoExif, processPhoto };
