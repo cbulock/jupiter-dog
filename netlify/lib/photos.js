@@ -15,6 +15,7 @@ function automaticDate(exif = {}, source = {}, importedAt) {
   const candidates = [
     [iso(exif.DateTimeOriginal, true), 'exif-original'],
     [iso(exif.CreateDate, true), 'exif-created'],
+    [iso(source.takenAt), 'google-album'],
     [iso(source.clientModified), 'dropbox-client'],
     [iso(source.serverModified), 'dropbox-server'],
     [iso(source.lastModified), 'file-modified'],

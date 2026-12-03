@@ -23,7 +23,9 @@ exports.handler = async (event) => {
     if (action === 'photos' && method === 'GET') {
       const [photos, activity] = await Promise.all([catalog(s, true), readJsonEntries(s.jobs)]);
       const jobs = activity.map(({ value }) => value).filter(Boolean);
-      return reply(200, { photos, jobs: jobs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 100) });
+      const google = { configured: Boolean(process.env.GOOGLE_PHOTOS_ALBUM_URL),
+        ...await json(s.security, require('../lib/google-sync').statusKey) };
+      return reply(200, { photos, google, jobs: jobs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 100) });
     }
     if (action === 'date' && method === 'POST') {
       const data = parse(event);
@@ -44,6 +46,11 @@ exports.handler = async (event) => {
     }
     if (action === 'upload-complete' && method === 'POST') return reply(202, await uploads.completeUpload(s, parse(event).id, auth.dispatch));
     if (action === 'audit' && method === 'GET') return reply(200, await audit(s));
+    if (action === 'sync-google' && method === 'POST') {
+      if (!process.env.GOOGLE_PHOTOS_ALBUM_URL) fail('Google album is not configured', 503);
+      await auth.dispatch('google-sync-background', {});
+      return reply(202, { queued: true });
+    }
     if (action === 'sync' && method === 'POST') {
       const repair = parse(event).repair === true;
       return reply(202, await queueSync(s, auth.dispatch, repair));

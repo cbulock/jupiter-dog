@@ -13,7 +13,9 @@ Use Node.js 22 (x64 on Windows; the existing Sharp package does not load in the 
 
 ## How photos reach the gallery
 
-There are two sources: files placed directly inside Dropbox's `/Jupiter Website` folder, and uploads through `/admin`. Both accept JPEG, PNG, GIF, WebP, and HEIC/HEIF photos (including phone originals). Admin uploads stay in Netlify and are not copied to Dropbox. Subfolders and videos are not imported.
+Photos come from Dropbox's `/Jupiter Website` folder, uploads through `/admin`, and an optional link-shared Google Photos album. Admin uploads stay in Netlify. The gallery accepts JPEG, PNG, GIF, WebP, and HEIC/HEIF photos. Dropbox subfolders and videos are skipped.
+
+Set `GOOGLE_PHOTOS_ALBUM_URL` locally and run `node scripts/google-inventory.js` to compare full-size album downloads with original hashes in the public gallery before enabling sync. Legacy photos without hashes are reported separately. To enable, set that variable for production Functions and deploy. Netlify checks hourly, and **Google Photos → Sync now** in admin requests an immediate check. The importer remembers each successfully handled Google ID, compares new downloads by SHA-256, and leaves published images and date corrections in place when an album changes. A camera date takes priority over the album timestamp. If Google changes its shared page or the link stops working, admin shows the failure and the next check retries unfinished work.
 
 HEIC/HEIF photos are decoded on the server with `libheif-js` and converted to JPEG for the gallery; visitors do not need HEIC support in their browser. The untouched original is retained privately. The primary still image is used, with container rotation applied and EXIF capture dates read before conversion. Live Photo videos and additional frames are not imported. Netlify must keep `libheif-js` external alongside Sharp so its bundled WebAssembly decoder is available to background functions.
 

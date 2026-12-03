@@ -21,7 +21,7 @@ async function api(action, data, method = data === undefined ? 'GET' : 'POST', q
 }
 const sourceLabels = { 'exif-original': 'Camera date', 'exif-created': 'Camera creation date',
   'dropbox-client': 'Dropbox file date', 'dropbox-server': 'Dropbox save date', 'file-modified': 'File date',
-  imported: 'Date added', legacy: 'Existing photo date' };
+  'google-album': 'Google Photos date', imported: 'Date added', legacy: 'Existing photo date' };
 
 function PhotoEditor({ photo, onSaved, onError }) {
   const [saving, setSaving] = useState(false);
@@ -36,7 +36,7 @@ function PhotoEditor({ photo, onSaved, onError }) {
     <img src={photoUrl(photo)} alt={`Jupiter, ${photoDate(photo.createdDate)}`} loading="lazy" />
     <div className={styles.photoBody}>
       <h3 title={photo.displayName}>{photo.displayName}</h3>
-      <p className={styles.caption}>{photo.source === 'admin' ? 'Uploaded here' : photo.source === 'dropbox' ? 'Dropbox' : 'Existing collection'} · {photo.manualDate ? 'Corrected date' : photo.estimated ? 'Estimated date' : 'Camera date'}</p>
+      <p className={styles.caption}>{{ admin: 'Uploaded here', dropbox: 'Dropbox', google: 'Google Photos' }[photo.source] || 'Existing collection'} · {photo.manualDate ? 'Corrected date' : photo.estimated ? 'Estimated date' : 'Camera date'}</p>
       <form onSubmit={(event) => { event.preventDefault(); save(new FormData(event.currentTarget).get('date')); }}>
         <label>Photo date<input key={photo.createdDate} name="date" type="date" required min="1900-01-01" max="2100-12-31" defaultValue={photo.createdDate.slice(0, 10)} /></label>
         <div className={styles.actions}><button disabled={saving} type="submit">{saving ? 'Saving…' : 'Save date'}</button>
@@ -52,6 +52,7 @@ export default function PhotoManager() {
   const [password, setPassword] = useState('');
   const [photos, setPhotos] = useState([]);
   const [jobs, setJobs] = useState([]);
+  const [google, setGoogle] = useState(null);
   const [query, setQuery] = useState('');
   const [estimated, setEstimated] = useState(false);
   const [error, setError] = useState('');
@@ -76,7 +77,7 @@ export default function PhotoManager() {
     let data;
     try { data = await request; }
     finally { if (refreshRequest.current === request) refreshRequest.current = null; }
-    setPhotos(data.photos); setJobs(data.jobs);
+    setPhotos(data.photos); setJobs(data.jobs); setGoogle(data.google);
     setProgress((rows) => rows.map((row) => {
       const job = data.jobs.find((item) => item.id === row.id);
       return job?.status === 'published' ? { ...row, status: 'Published' }
@@ -163,6 +164,13 @@ export default function PhotoManager() {
           <p className={styles.caption}>JPEG, PNG, GIF, WebP, or HEIC/HEIF · Up to 50 MiB each. Interrupted upload? Select the same file again within 24 hours to resume.</p>
           {progress.length > 0 && <ul className={styles.progress} aria-live="polite">{progress.map((item, index) => <li key={index}><span>{item.name}</span><strong>{item.status}</strong></li>)}</ul>}
         </section>
+        {google && <section className={styles.panel}><h2>Google Photos</h2>
+          <p>{google.configured ? 'Jupiter Highlights is checked hourly.' : 'Album sync is not configured.'}</p>
+          {google.lastSuccess && <p>Last successful check: {new Date(google.lastSuccess).toLocaleString()}</p>}
+          {google.state && <p>{google.state} · {google.imported} imported · {google.duplicates} duplicates · {google.known} previously synced · {google.videos} videos skipped</p>}
+          {google.error && <p className={styles.error}>{google.error}</p>}
+          <button disabled={busy || !google.configured} onClick={() => action(async () => { await api('sync-google', {}); await refresh('Google Photos sync requested.'); })}>Sync now</button>
+        </section>}
         <section className={styles.panel} aria-labelledby="collection-title"><h2 id="collection-title">Collection tools</h2>
           <div className={styles.actions}><button disabled={busy} onClick={() => action(() => sync())}>Sync Dropbox</button>
             <button className={styles.secondary} disabled={busy} onClick={() => action(async () => setReport(await api('audit')))}>Check collection</button>
