@@ -15,13 +15,13 @@ export default function Facts() {
       <div className={styles.profile}>
         <div className={styles.portrait}>
           <Image src="/headshot.jpg" alt="Jupiter smiling for his close-up" width={700} height={700} priority sizes="(max-width: 700px) 85vw, 40vw" />
-          <span className={styles.star} aria-hidden="true">✳</span>
+          <span className={styles.tape} aria-hidden="true" />
         </div>
         <div className={styles.about}>
           <h1>Meet Jupiter<span>.</span></h1>
           <p className={styles.subtitle}>Big ears. Bigger personality.</p>
           <div className={styles.dates}>
-            <div><span className={styles.dateIcon} aria-hidden="true">✳</span><h2>Birthday</h2><time dateTime="2018-06-27">June 27, 2018</time></div>
+            <div><svg className={styles.dateIcon} width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 2c0 2-3 3-3 5a3 3 0 0 0 6 0c0-2-2-3-3-5Z M8 12h6v10H8z M8 18l6-3" /></svg><h2>Birthday</h2><time dateTime="2018-06-27">June 27, 2018</time></div>
             <div><span className={styles.dateIcon} aria-hidden="true">♡</span><h2>Gotcha day</h2><time dateTime="2018-09-01">September 1, 2018</time></div>
           </div>
           <section className={styles.breedSection} aria-labelledby="breed-title">

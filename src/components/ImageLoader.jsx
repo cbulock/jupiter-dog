@@ -27,7 +27,7 @@ export default function ImageLoader() {
         <div className={styles.skeletons} aria-hidden="true"><span /><span /><span /></div>
       )}
       <div role="status" aria-live="polite">
-        {loading && <p className={styles.loading}><span aria-hidden="true">✳</span> Fetching the good stuff…</p>}
+        {loading && <p className={styles.loading}><span aria-hidden="true" /> Fetching the good stuff…</p>}
         {error && <p>{error}</p>}
         {!loading && !error && !hasMore && (
           <p className={styles.end}>{imageList.value.length ? "You’re all caught up. Good human." : "The camera roll is waiting for its first adventure."}<span aria-hidden="true"> ♡</span></p>

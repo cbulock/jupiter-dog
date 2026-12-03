@@ -20,7 +20,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main id="main" className={styles.main}>{children}</main>
         <footer className={styles.footer}>
-          <Link href="/">Life of Jupiter<span aria-hidden="true"> ✳</span></Link>
+          <Link href="/">Life of Jupiter<span aria-hidden="true">.</span></Link>
         </footer>
       </body>
     </html>

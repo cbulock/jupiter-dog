@@ -4,7 +4,7 @@
 .profile { display: grid; grid-template-columns: 1fr 1.1fr; gap: 80px; align-items: start; padding: 35px 0 55px; }
 .portrait { padding: 12px 12px 20px; background: #fffdf8; border: 1px solid var(--line); border-radius: 16px; position: relative; margin-top: 18px; box-shadow: 0 10px 30px #25251f07; }
 .portrait img { width: 100%; height: auto; border-radius: 9px; display: block; }
-.star { position: absolute; top: -34px; left: -18px; color: var(--orange); font-size: 80px; transform: rotate(12deg); }
+.tape { position: absolute; top: 7px; left: -14px; width: clamp(58px, 8vw, 88px); height: 23px; background: #e6b875bf; transform: rotate(-32deg); clip-path: polygon(1% 0, 100% 2%, 97% 26%, 100% 50%, 97% 74%, 99% 100%, 0 97%, 3% 72%, 0 48%, 3% 24%); }
 .about h1 { font-size: clamp(40px, 4.7vw, 65px); line-height: 1.1; letter-spacing: -2.5px; font-weight: 900; }
 .about h1 > span { color: var(--orange); }
 .subtitle { font-family: var(--font-hand); font-size: 30px; color: var(--teal); margin-top: 10px; }

@@ -25,7 +25,7 @@ export default function Home({ initialPage }) {
         <div className={styles.portrait}>
           <div className={styles.portraitCircle} />
           <NextImage src="/jupiter.png" alt="Jupiter, ears out and ready for his close-up" width={340} height={340} sizes="(max-width: 479px) 106px, (max-width: 700px) 135px, (max-width: 1000px) 240px, 300px" priority className={styles.dog} />
-          <span className={styles.spark} aria-hidden="true">✳</span>
+          <span className={styles.pawPrint} aria-hidden="true" />
         </div>
       </section>
       <section className={styles.gallery} aria-labelledby="gallery-title">
