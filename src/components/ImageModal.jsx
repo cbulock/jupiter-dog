@@ -87,18 +87,16 @@ export default function ImageModal() {
   }
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="viewer-title"
+    <dialog ref={dialogRef} className={styles.dialog} aria-label="Photo viewer"
       onCancel={(event) => { event.preventDefault(); close(); }}
       onKeyDown={onKeyDown}
       onClick={(event) => { if (event.target === event.currentTarget) close(); }}
     >
       {photo && (
         <div className={styles.viewer}>
-          <header className={styles.topbar}>
-            <h2 id="viewer-title">A moment with Jupiter<span>.</span></h2>
-            <button ref={closeRef} onClick={close} aria-label="Close photo viewer" className={styles.close}>×</button>
-          </header>
           <div className={styles.stage}
+            style={{ "--photo-ratio": photo.width / photo.height }}
+            onClick={(event) => { if (event.target === event.currentTarget) close(); }}
             onTouchStart={(event) => { touch.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null; }}
             onTouchEnd={onTouchEnd} onTouchCancel={() => { touch.current = null; }}
           >
@@ -106,14 +104,14 @@ export default function ImageModal() {
               src={photoUrl(photo)}
               alt={`Jupiter${date ? ` on ${date}` : ""}`}
               blurhash={photo.blurhash} width={photo.width} height={photo.height}
-              sizes="(max-width: 700px) 95vw, 85vw"
+              sizes="100vw"
               onError={() => setFailedImage(imageKey)}
             />
           </div>
           <footer className={styles.controls}>
             <div className={styles.details} aria-live="polite" aria-atomic="true">
               {date && <time dateTime={photo.createdDate}>{date}</time>}
-              <span>Photo {index + 1}{!galleryHasMore.value && ` of ${imageList.value.length}`}</span>
+              <span className={date ? "sr-only" : undefined}>Photo {index + 1}{!galleryHasMore.value && ` of ${imageList.value.length}`}</span>
             </div>
             {failedImage === imageKey && (
               <button className={styles.retry} onClick={() => {
@@ -124,6 +122,7 @@ export default function ImageModal() {
             <div className={styles.arrows}>
               <button onClick={() => navigate(-1)} disabled={index <= 0 || loading} aria-label="Previous photo">←</button>
               <button onClick={() => navigate(1)} disabled={!hasNext || loading} aria-label="Next photo">→</button>
+              <button ref={closeRef} onClick={close} aria-label="Close photo viewer">×</button>
             </div>
           </footer>
           {loading && <p className={styles.status} role="status">Fetching the next photos…</p>}
