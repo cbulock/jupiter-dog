@@ -13,3 +13,6 @@ external_node_modules = ["sharp", "libheif-js"]
 
 [functions."cleanup-photos"]
 schedule = "@hourly"
+
+[functions."check-google-album"]
+schedule = "7 * * * *"
